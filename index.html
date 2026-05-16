@@ -28,6 +28,13 @@
             --accent: #5da3fa;
             --accent-soft: rgba(93, 163, 250, 0.5);
             --line: rgba(120, 150, 200, 0.14);
+            /* OS paleta — zladenie services s hero (rieši 2026/2021 nesúlad) */
+            --panel: linear-gradient(180deg, rgba(16, 24, 42, 0.55) 0%, rgba(9, 14, 26, 0.34) 100%);
+            --panel-hover: linear-gradient(180deg, rgba(20, 32, 56, 0.72) 0%, rgba(11, 18, 33, 0.48) 100%);
+            --line-strong: rgba(120, 150, 200, 0.26);
+            --grid-ink: rgba(120, 150, 200, 0.05);
+            --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+            --serif: 'Newsreader', Georgia, serif;
         }
 
         * {
@@ -282,32 +289,263 @@
             color: #fff;
         }
 
+        /* === #services — modulový OS register (zladený s hero paletou) === */
+        #services {
+            position: relative;
+        }
+
+        /* sekciový hlavičkový riadok — terminal/precision register */
+        .svc-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding-bottom: 18px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .svc-head .svc-eyebrow {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--ink-dim);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .svc-head .svc-eyebrow::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent-soft);
+        }
+
+        #services .section-title {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            text-align: left;
+            margin: 0;
+        }
+
+        .svc-head .svc-count {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            color: var(--ink-faint);
+        }
+
+        /* asymetrická modulová mriežka — moduly rôznej váhy */
         .services-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
-            margin-top: 50px;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 14px;
+            margin-top: 34px;
         }
 
         .service-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            padding: 30px;
-            border-radius: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            grid-column: span 2;
+            background: var(--panel);
+            backdrop-filter: blur(7px);
+            -webkit-backdrop-filter: blur(7px);
+            padding: 26px 24px 24px;
+            border-radius: 4px;
+            border: 1px solid var(--line);
+            overflow: hidden;
+            isolation: isolate;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s, background 0.35s;
         }
 
-        .service-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            background: rgba(255, 255, 255, 0.08);
+        /* jemný technical grid vo vnútri každého modulu */
+        .service-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background-image:
+                linear-gradient(var(--grid-ink) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-ink) 1px, transparent 1px);
+            background-size: 26px 26px;
+            opacity: 0.5;
+            transition: opacity 0.4s;
+        }
+
+        /* edge-tracing svetelná hrana — signature hover (OS modul "active") */
+        .service-card::after {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 4px;
+            padding: 1px;
+            background: linear-gradient(130deg,
+                transparent 0%, transparent 35%,
+                var(--accent-soft) 50%,
+                transparent 65%, transparent 100%);
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            background-size: 280% 280%;
+            background-position: 100% 100%;
+            opacity: 0;
+            transition: opacity 0.45s;
+            pointer-events: none;
+        }
+
+        .service-card:hover,
+        .service-card:focus-within {
+            transform: translateY(-6px);
+            border-color: var(--line-strong);
+            background: var(--panel-hover);
+        }
+
+        .service-card:hover::before,
+        .service-card:focus-within::before {
+            opacity: 0.9;
+        }
+
+        .service-card:hover::after,
+        .service-card:focus-within::after {
+            opacity: 1;
+            animation: edge-trace 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes edge-trace {
+            from { background-position: 100% 100%; }
+            to   { background-position: 0% 0%; }
+        }
+
+        /* modulový index + koordináty — precision markery */
+        .service-card .svc-index {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 0.66rem;
+            letter-spacing: 0.1em;
+            color: var(--ink-faint);
+            margin-bottom: 18px;
+        }
+
+        .service-card .svc-index .mod {
+            color: var(--ink-dim);
+        }
+
+        .service-card .svc-index .coord {
+            opacity: 0.7;
+            transition: color 0.35s, opacity 0.35s;
+        }
+
+        .service-card:hover .svc-index .coord,
+        .service-card:focus-within .svc-index .coord {
+            color: var(--accent);
+            opacity: 1;
         }
 
         .service-card h3 {
-            font-size: 1.5em;
-            margin-bottom: 15px;
-            color: #a0c4ff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .service-card p {
+            font-size: 0.9rem;
+            font-weight: 300;
+            line-height: 1.62;
+            color: var(--ink-dim);
+        }
+
+        /* tenká spodná "data" linka — invisible alignment cue */
+        .service-card .svc-rule {
+            margin-top: 20px;
+            height: 1px;
+            background: linear-gradient(90deg,
+                var(--line-strong) 0%, var(--line) 40%, transparent 100%);
+            position: relative;
+        }
+
+        .service-card .svc-rule::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: -1px;
+            width: 22px;
+            height: 3px;
+            background: var(--accent);
+            opacity: 0.55;
+            transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s;
+        }
+
+        .service-card:hover .svc-rule::after,
+        .service-card:focus-within .svc-rule::after {
+            width: 64px;
+            opacity: 1;
+        }
+
+        /* FEATURED — „Obchodné právo" ako primárny modul systému */
+        .service-card.is-featured {
+            grid-column: span 4;
+            grid-row: span 2;
+            padding: 34px 32px 30px;
+            background:
+                radial-gradient(120% 90% at 0% 0%, rgba(93, 163, 250, 0.10) 0%, transparent 55%),
+                var(--panel);
+            border-color: var(--line-strong);
+        }
+
+        .service-card.is-featured .svc-index {
+            font-size: 0.7rem;
+            margin-bottom: 26px;
+        }
+
+        .service-card.is-featured .svc-index .mod {
+            color: var(--accent);
+        }
+
+        .service-card.is-featured h3 {
+            font-size: clamp(1.5rem, 2.6vw, 2rem);
+            margin-bottom: 16px;
+        }
+
+        .service-card.is-featured p {
+            font-size: 1rem;
+            max-width: 52ch;
+        }
+
+        /* primárny modul má serif "tézu" — hierarchia tónom */
+        .service-card.is-featured .svc-lead {
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+            line-height: 1.5;
+            color: var(--ink);
+            margin-bottom: 18px;
+        }
+
+        .service-card.is-featured .svc-rule {
+            margin-top: 26px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .service-card,
+            .service-card .svc-rule::after,
+            .service-card .svc-index .coord { transition: none; }
+            .service-card:hover, .service-card:focus-within { transform: none; }
+            .service-card:hover::after,
+            .service-card:focus-within::after { animation: none; }
         }
 
         .contact-grid {
@@ -503,6 +741,18 @@
             border-color: rgba(160, 196, 255, 0.6);
         }
 
+        /* tablet — featured ostáva dominantný, zvyšok 2-stĺpcový */
+        @media (max-width: 980px) {
+            .services-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .service-card { grid-column: span 2; }
+            .service-card.is-featured {
+                grid-column: span 4;
+                grid-row: auto;
+            }
+        }
+
         @media (max-width: 768px) {
             .hero h1 {
                 font-size: 2em;
@@ -515,6 +765,32 @@
             .section-title {
                 font-size: 1.8em;
             }
+
+            .svc-head {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .service-card,
+            .service-card.is-featured {
+                grid-column: 1 / -1;
+                grid-row: auto;
+            }
+
+            /* touch ekvivalent hoveru — modul "rozsvieti" hranu pri dotyku */
+            .service-card:active {
+                transform: translateY(-3px);
+                border-color: var(--line-strong);
+                background: var(--panel-hover);
+            }
+            .service-card:active::after { opacity: 1; }
+            .service-card:active .svc-rule::after { width: 64px; opacity: 1; }
 
             .contact-grid {
                 grid-template-columns: 1fr;
@@ -569,31 +845,66 @@
         </section>
 
         <section id="services">
-            <h2 class="section-title">Naše služby</h2>
+            <div class="svc-head">
+                <span class="svc-eyebrow" aria-hidden="true">Praxné moduly · Legal&nbsp;OS</span>
+                <h2 class="section-title">Naše služby</h2>
+                <span class="svc-count" aria-hidden="true">06&nbsp;/&nbsp;06 ACTIVE</span>
+            </div>
             <div class="services-grid">
-                <div class="service-card">
+                <div class="service-card is-featured" tabindex="0">
+                    <div class="svc-index" aria-hidden="true">
+                        <span class="mod">MOD.01 — PRIMARY</span>
+                        <span class="coord">48.143°N&nbsp;17.109°E</span>
+                    </div>
+                    <p class="svc-lead" aria-hidden="true">Jadro systému — korporátna štruktúra, vlastnícke vzťahy, transakcie.</p>
                     <h3>Obchodné právo</h3>
                     <p>Komplexné poradenstvo v oblasti obchodného práva, vrátane zakladania spoločností, zmluvného práva a korporátneho práva.</p>
+                    <div class="svc-rule" aria-hidden="true"></div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" tabindex="0">
+                    <div class="svc-index" aria-hidden="true">
+                        <span class="mod">MOD.02</span>
+                        <span class="coord">§ + LV</span>
+                    </div>
                     <h3>Stavebné právo</h3>
                     <p>Právne poradenstvo pri stavebných projektoch, zmluvách o dielo, územnom plánovaní a stavebných konaniach.</p>
+                    <div class="svc-rule" aria-hidden="true"></div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" tabindex="0">
+                    <div class="svc-index" aria-hidden="true">
+                        <span class="mod">MOD.03</span>
+                        <span class="coord">REG</span>
+                    </div>
                     <h3>Energetické právo</h3>
                     <p>Špecializované právne služby v oblasti energetiky, obnoviteľných zdrojov energie a regulácie.</p>
+                    <div class="svc-rule" aria-hidden="true"></div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" tabindex="0">
+                    <div class="svc-index" aria-hidden="true">
+                        <span class="mod">MOD.04</span>
+                        <span class="coord">FIN</span>
+                    </div>
                     <h3>Daňové právo</h3>
                     <p>Poradenstvo v oblasti daňového práva, daňová optimalizácia a zastupovanie v daňových konaniach.</p>
+                    <div class="svc-rule" aria-hidden="true"></div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" tabindex="0">
+                    <div class="svc-index" aria-hidden="true">
+                        <span class="mod">MOD.05</span>
+                        <span class="coord">§ DEF</span>
+                    </div>
                     <h3>Trestné právo</h3>
                     <p>Obhajoba v trestnom konaní, zastupovanie poškodených a komplexné právne poradenstvo v trestných veciach.</p>
+                    <div class="svc-rule" aria-hidden="true"></div>
                 </div>
-                <div class="service-card">
+                <div class="service-card" tabindex="0">
+                    <div class="svc-index" aria-hidden="true">
+                        <span class="mod">MOD.06</span>
+                        <span class="coord">PRIV</span>
+                    </div>
                     <h3>Rodinné právo</h3>
                     <p>Riešenie rodinnoprávnych vzťahov, rozvody, vyživovacie povinnosti a záležitosti týkajúce sa maloletých detí.</p>
+                    <div class="svc-rule" aria-hidden="true"></div>
                 </div>
             </div>
         </section>
@@ -1018,9 +1329,14 @@
     </footer>
 
     <script>
-        /* === Variant C — AI Legal OS: command-center HUD na canvase ===
-           Precision data-graf: uzly = entity (subjekt / paragraf / artefakt),
-           hrany sa "linkujú" pri pohybe a po hranách tečú dátové pulzy.
+        /* === Variant C — AI Legal OS: SÉMANTICKÝ command-center HUD ===
+           Pozadie NIE je dekorácia — je to graf reálnej právnej práce:
+             • § (STAT)  — ustanovenia zákonov (zdroj práva, "korene" grafu)
+             • DOC       — podania / zmluvy / dokumenty (artefakty, cez ne tečú dáta)
+             • ENT       — subjekty: spoločnosti / osoby (ownership uzly)
+             • LV        — parcely / nehnuteľnosti (kataster)
+             • AI        — reasoning uzol systému (spája § ↔ DOC ↔ ENT)
+           Hrany = právne väzby; pulzy = dátové toky cez dokumenty/AI.
            DPR-aware, parallax na kurzor + scroll, mobil/reduced-motion downgrade. */
         (function () {
             const canvas = document.getElementById('hudCanvas');
@@ -1036,6 +1352,25 @@
             let scrollY = 0, parX = 0, parY = 0;
             let lastT = 0, acc = 0, running = true;
             const STEP = 1000 / 60;
+
+            // typy entít — váhy zhruba odrážajú realitu spisu (veľa DOC, málo AI/§)
+            const KIND = {
+                STAT: { code: '§',   col: '120,170,240', big: true,  label: true  },
+                DOC:  { code: 'DOC', col: '130,200,255', big: true,  label: true  },
+                ENT:  { code: 'ENT', col: '150,185,225', big: false, label: false },
+                LV:   { code: 'LV',  col: '120,200,180', big: false, label: false },
+                AI:   { code: 'AI',  col: '150,140,250', big: true,  label: true  }
+            };
+            // kumulatívne rozdelenie typov
+            const KIND_PICK = [
+                ['ENT', 0.40], ['DOC', 0.66], ['LV', 0.82],
+                ['STAT', 0.94], ['AI', 1.00]
+            ];
+            function pickKind() {
+                const r = Math.random();
+                for (const [k, c] of KIND_PICK) if (r < c) return k;
+                return 'ENT';
+            }
 
             // hustota uzlov škálovaná plochou (capnutá kvôli 60fps na mobile)
             function nodeTarget() {
@@ -1059,15 +1394,20 @@
                 for (let i = 0; i < n; i++) {
                     // tri "vrstvy" = parallax depth (0 vzadu .. 1 vpredu)
                     const depth = Math.random();
+                    const k = pickKind();
+                    const km = KIND[k];
                     nodes.push({
                         x: Math.random() * W,
                         y: Math.random() * H,
                         vx: (Math.random() - 0.5) * 0.08 * DPR,
                         vy: (Math.random() - 0.5) * 0.08 * DPR,
                         d: depth,
-                        r: (0.7 + depth * 1.4) * DPR,
-                        // ~12% uzlov sú "artefakty" (paragraf/dokument) — väčšie, jasnejšie
-                        hub: Math.random() < 0.12,
+                        r: ((km.big ? 1.1 : 0.7) + depth * 1.3) * DPR,
+                        k: k,
+                        // "artefakt/hub" = uzly cez ktoré tečú dáta (DOC, §, AI)
+                        hub: km.big,
+                        // label len pri väčších uzloch a nie všade (precision, nie šum)
+                        lab: km.label && Math.random() < 0.5,
                         ph: Math.random() * Math.PI * 2
                     });
                 }
@@ -1075,8 +1415,17 @@
                 pulses = [];
             }
 
-            const LINK = (coarse ? 132 : 168);   // dosah linkovania (CSS px)
+            const LINK = (coarse ? 132 : 168);   // dosah väzby (CSS px)
             function linkDist() { return LINK * DPR; }
+
+            // sémantika väzieb: nie každý uzol sa spojí s každým.
+            // LV sa neviaže na LV (parcely samé o sebe nesúvisia),
+            // § ↔ § je slabé (zákony navzájom), AI/DOC sú "konektory" práce.
+            function linkable(a, b) {
+                if (a.k === 'LV' && b.k === 'LV') return false;
+                if (a.k === 'STAT' && b.k === 'STAT') return Math.random() < 0.25;
+                return true;
+            }
 
             function rebuildEdges() {
                 edges.length = 0;
@@ -1088,19 +1437,24 @@
                         const b = nodes[j];
                         const dx = a.x - b.x, dy = a.y - b.y;
                         const d2 = dx * dx + dy * dy;
-                        if (d2 < ld2) edges.push({ a, b, d2 });
+                        if (d2 < ld2 && linkable(a, b)) {
+                            // väzba DOC↔§ alebo cez AI je "nosná" (jasnejšia)
+                            const load = (a.hub && b.hub) ? 1 :
+                                         (a.hub || b.hub) ? 0.55 : 0.28;
+                            edges.push({ a, b, d2, load });
+                        }
                     }
                 }
             }
 
             function spawnPulse() {
                 if (!edges.length || pulses.length > (coarse ? 5 : 11)) return;
-                // preferuj hrany napojené na "artefakt" — dáta tečú cez dokumenty
-                let e = null;
+                // dáta tečú cez nosné väzby — dokument/§/AI konektory
+                let e = null, best = -1;
                 for (let k = 0; k < 6; k++) {
                     const c = edges[(Math.random() * edges.length) | 0];
-                    if (c.a.hub || c.b.hub) { e = c; break; }
-                    if (!e) e = c;
+                    if (c.load > best) { best = c.load; e = c; }
+                    if (c.load === 1) break;
                 }
                 if (!e) return;
                 pulses.push({ e, t: Math.random(), spd: 0.006 + Math.random() * 0.01, dir: Math.random() < 0.5 ? 1 : -1 });
@@ -1138,75 +1492,142 @@
                 }
             }
 
+            const LAB = '600 ' + (7) + 'px ' + "'JetBrains Mono', monospace";
+            function px(nd) { return nd.x + parX * (nd.d - 0.5) * 2; }
+            function py(nd) { return nd.y + parY * (nd.d - 0.5) * 2; }
+
             function draw() {
                 ctx.clearRect(0, 0, W, H);
 
-                // hrany — jas podľa blízkosti + reakcia na kurzor (linkovanie)
+                // hrany — jas podľa blízkosti + "nosnosti" väzby + kurzor scan
                 const ld = linkDist();
                 const mr = 190 * DPR, mr2 = mr * mr;
                 ctx.lineWidth = 1 * DPR;
                 for (const e of edges) {
                     const a = e.a, b = e.b;
                     const t = 1 - Math.sqrt(e.d2) / ld;
-                    const ox = parX * (a.d - 0.5) * 2, oy = parY * (a.d - 0.5) * 2;
-                    const obx = parX * (b.d - 0.5) * 2, oby = parY * (b.d - 0.5) * 2;
-                    let alpha = 0.04 + t * 0.16;
+                    const ax = px(a), ay = py(a), bx = px(b), by = py(b);
+                    // nosné väzby (DOC↔§↔AI) sú zreteľnejšie než periférne
+                    let alpha = (0.03 + t * 0.13) * (0.55 + e.load * 0.6);
                     if (mouse.active) {
                         const mx = (a.x + b.x) / 2 - mouse.x;
                         const my = (a.y + b.y) / 2 - mouse.y;
                         const md2 = mx * mx + my * my;
                         if (md2 < mr2) alpha += (1 - md2 / mr2) * 0.42;
                     }
-                    ctx.strokeStyle = 'rgba(120,170,240,' + alpha.toFixed(3) + ')';
+                    // farba hrany podľa "nosnosti": nosná = chladná oceľová modrá
+                    const col = e.load === 1 ? '130,190,255'
+                              : e.load > 0.4 ? '120,170,240' : '120,150,200';
+                    ctx.strokeStyle = 'rgba(' + col + ',' + alpha.toFixed(3) + ')';
                     ctx.beginPath();
-                    ctx.moveTo(a.x + ox, a.y + oy);
-                    ctx.lineTo(b.x + obx, b.y + oby);
+                    ctx.moveTo(ax, ay);
+                    ctx.lineTo(bx, by);
                     ctx.stroke();
                 }
 
-                // dátové pulzy po hranách
+                // dátové pulzy — tok dát cez dokumenty/§/AI
                 for (const p of pulses) {
                     const a = p.e.a, b = p.e.b;
-                    const ox = parX * (a.d - 0.5) * 2, oy = parY * (a.d - 0.5) * 2;
-                    const obx = parX * (b.d - 0.5) * 2, oby = parY * (b.d - 0.5) * 2;
-                    const px = (a.x + ox) + ((b.x + obx) - (a.x + ox)) * p.t;
-                    const py = (a.y + oy) + ((b.y + oby) - (a.y + oy)) * p.t;
+                    const ax = px(a), ay = py(a), bx = px(b), by = py(b);
+                    const x = ax + (bx - ax) * p.t;
+                    const y = ay + (by - ay) * p.t;
                     const fade = Math.sin(p.t * Math.PI);
+                    // chvost pulzu — pocit smeru toku
+                    const tlen = 0.05 * p.dir;
+                    const tx = ax + (bx - ax) * Math.max(0, Math.min(1, p.t - tlen));
+                    const ty = ay + (by - ay) * Math.max(0, Math.min(1, p.t - tlen));
+                    const g = ctx.createLinearGradient(tx, ty, x, y);
+                    g.addColorStop(0, 'rgba(130,200,255,0)');
+                    g.addColorStop(1, 'rgba(150,210,255,' + (0.7 * fade).toFixed(3) + ')');
+                    ctx.strokeStyle = g;
+                    ctx.lineWidth = 1.4 * DPR;
                     ctx.beginPath();
-                    ctx.fillStyle = 'rgba(130,200,255,' + (0.85 * fade).toFixed(3) + ')';
-                    ctx.arc(px, py, 1.8 * DPR, 0, Math.PI * 2);
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.fillStyle = 'rgba(160,215,255,' + (0.9 * fade).toFixed(3) + ')';
+                    ctx.arc(x, y, 1.9 * DPR, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
-                // uzly
+                // uzly — tvar a farba podľa typu entity (sémantika, nie ozdoba)
+                ctx.font = LAB;
+                ctx.textBaseline = 'middle';
                 for (const nd of nodes) {
-                    const ox = parX * (nd.d - 0.5) * 2, oy = parY * (nd.d - 0.5) * 2;
-                    const x = nd.x + ox, y = nd.y + oy;
+                    const x = px(nd), y = py(nd);
                     const tw = 0.5 + 0.5 * Math.sin(nd.ph);
-                    if (nd.hub) {
+                    const km = KIND[nd.k];
+                    const c = km.col;
+
+                    if (nd.k === 'STAT') {
+                        // § — prsteň so zárodkom (zdroj práva)
                         ctx.beginPath();
-                        ctx.fillStyle = 'rgba(140,190,255,' + (0.45 + tw * 0.4).toFixed(3) + ')';
-                        ctx.arc(x, y, nd.r * 1.5, 0, Math.PI * 2);
+                        ctx.strokeStyle = 'rgba(' + c + ',' + (0.4 + tw * 0.35).toFixed(3) + ')';
+                        ctx.lineWidth = 1.1 * DPR;
+                        ctx.arc(x, y, nd.r * 2.6, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.fillStyle = 'rgba(' + c + ',' + (0.55 + tw * 0.35).toFixed(3) + ')';
+                        ctx.arc(x, y, nd.r * 0.9, 0, Math.PI * 2);
                         ctx.fill();
-                        ctx.beginPath();
-                        ctx.strokeStyle = 'rgba(120,170,240,0.28)';
+                    } else if (nd.k === 'DOC') {
+                        // DOC — malý "list" (štvorec), artefakt cez ktorý tečú dáta
+                        const s = nd.r * 1.7;
+                        ctx.fillStyle = 'rgba(' + c + ',' + (0.42 + tw * 0.4).toFixed(3) + ')';
+                        ctx.fillRect(x - s, y - s, s * 2, s * 2);
+                        ctx.strokeStyle = 'rgba(' + c + ',0.3)';
                         ctx.lineWidth = 1 * DPR;
-                        ctx.arc(x, y, nd.r * 3.4 + tw * 1.5 * DPR, 0, Math.PI * 2);
+                        ctx.strokeRect(x - s * 1.9, y - s * 1.9, s * 3.8, s * 3.8);
+                    } else if (nd.k === 'AI') {
+                        // AI — kosoštvorec (reasoning konektor § ↔ DOC ↔ ENT)
+                        const s = nd.r * 2.0;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - s); ctx.lineTo(x + s, y);
+                        ctx.lineTo(x, y + s); ctx.lineTo(x - s, y);
+                        ctx.closePath();
+                        ctx.fillStyle = 'rgba(' + c + ',' + (0.4 + tw * 0.4).toFixed(3) + ')';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(' + c + ',0.32)';
+                        ctx.lineWidth = 1 * DPR;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - s * 2.1); ctx.lineTo(x + s * 2.1, y);
+                        ctx.lineTo(x, y + s * 2.1); ctx.lineTo(x - s * 2.1, y);
+                        ctx.closePath();
                         ctx.stroke();
                     } else {
+                        // ENT (subjekt) / LV (parcela) — tichý uzol v pozadí
                         ctx.beginPath();
-                        ctx.fillStyle = 'rgba(150,185,225,' + (0.22 + nd.d * 0.3 + tw * 0.12).toFixed(3) + ')';
+                        ctx.fillStyle = 'rgba(' + c + ',' + (0.2 + nd.d * 0.28 + tw * 0.12).toFixed(3) + ')';
                         ctx.arc(x, y, nd.r, 0, Math.PI * 2);
                         ctx.fill();
                     }
+
+                    // tiny mono label — precision, len pri vybraných uzloch
+                    if (nd.lab) {
+                        ctx.fillStyle = 'rgba(' + c + ',' + (0.22 + tw * 0.16).toFixed(3) + ')';
+                        ctx.fillText(km.code, x + nd.r * 3 + 3 * DPR, y);
+                    }
                 }
 
-                // kurzorový "scan" prsteň — reticle
+                // kurzorový "scan" reticle + krížové vlákno (precision zameriavač)
                 if (mouse.active) {
-                    ctx.beginPath();
+                    const rr = 46 * DPR;
                     ctx.strokeStyle = 'rgba(120,180,255,0.16)';
                     ctx.lineWidth = 1 * DPR;
-                    ctx.arc(mouse.x, mouse.y, 46 * DPR, 0, Math.PI * 2);
+                    ctx.beginPath();
+                    ctx.arc(mouse.x, mouse.y, rr, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = 'rgba(120,180,255,0.10)';
+                    ctx.beginPath();
+                    ctx.moveTo(mouse.x - rr * 1.5, mouse.y);
+                    ctx.lineTo(mouse.x - rr * 0.4, mouse.y);
+                    ctx.moveTo(mouse.x + rr * 0.4, mouse.y);
+                    ctx.lineTo(mouse.x + rr * 1.5, mouse.y);
+                    ctx.moveTo(mouse.x, mouse.y - rr * 1.5);
+                    ctx.lineTo(mouse.x, mouse.y - rr * 0.4);
+                    ctx.moveTo(mouse.x, mouse.y + rr * 0.4);
+                    ctx.lineTo(mouse.x, mouse.y + rr * 1.5);
                     ctx.stroke();
                 }
             }
